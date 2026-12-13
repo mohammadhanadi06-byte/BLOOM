@@ -1,0 +1,13 @@
+# Copy this file to .dev.vars for local testing with `npx wrangler dev`
+# NEVER commit .dev.vars to GitHub!
+# For production, set these with: npx wrangler secret put <NAME>
+
+JWT_SECRET=replace-with-a-long-random-secret-at-least-32-chars
+OWNER_SETUP_KEY=replace-with-your-private-owner-setup-key
+
+# Email Provider (set EITHER RESEND_API_KEY OR BREVO_API_KEY)
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+# BREVO_API_KEY=xkeysib-xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+# Verified sender address in Resend or Brevo
+MAIL_FROM=BLOOM <onboarding@resend.dev>
