@@ -3704,7 +3704,7 @@ async function api(path, method = 'GET', body) {
   }
   return d;
 }
-const mapUser = u => ({ ...u, permissions: u.permissions || {}, bio: u.bio || '', emailVerified: (u.email_verified === true || Number(u.email_verified) === 1 || u.emailVerified === true), status: u.status || ((u.email_verified === true || Number(u.email_verified) === 1) ? 'pending_approval' : 'pending_verification'), batchId: 'bat_18' });
+const mapUser = u => ({ ...u, permissions: u.permissions || {}, bio: u.bio || '', emailVerified: (u.email_verified === true || Number(u.email_verified) === 1 || u.emailVerified === true), status: (u.email_verified === true || Number(u.email_verified) === 1 || u.emailVerified === true) ? (u.status || 'pending_approval') : 'pending_verification', batchId: 'bat_18' });
 function freshDB() {
   const db = JSON.parse(JSON.stringify(SEED_DB));
   Object.assign(db, { users: [], semesters: [], subjects: [], materials: [], quizzes: [], groupMessages: [], calendarEvents: [] });
