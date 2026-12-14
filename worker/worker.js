@@ -101,7 +101,7 @@ function normalizeUserRow(row) {
   const isOwner = String(row.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() || row.role === "owner";
   const role = isOwner ? "owner" : row.role === "pending" ? "student" : row.role || "student";
   const verified = Number(row.email_verified) === 1 || row.role === "owner";
-  const status = row.status || (!verified ? "pending_verification" : row.role === "pending" ? "pending_approval" : row.role === "suspended" ? "suspended" : row.role === "rejected" ? "rejected" : "approved");
+  const status = !verified ? "pending_verification" : (row.status || (row.role === "pending" ? "pending_approval" : row.role === "suspended" ? "suspended" : row.role === "rejected" ? "rejected" : "approved"));
   let permissions = {};
   if (isOwner) {
     permissions = { materials: true, quizzes: true, users: true };
@@ -298,7 +298,7 @@ export default {
           success: true,
           message: isOwner
             ? "Owner account registered."
-            : "Registration submitted! Your account is Pending Approval by Batch 18 administration.",
+            : "Email verified registration is required first. After verification, your account will be sent for Batch 18 administration approval.",
         }, 201);
       }
 
