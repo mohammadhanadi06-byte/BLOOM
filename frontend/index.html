@@ -3480,7 +3480,7 @@ function renderAdminManager() {
           <span class="subtext" style="display:block;font-size:12px;">${esc(u.email)}</span>
         </div>
         ${!isOwnerRow && canManageUsers ? `<div class="toolbar">
-          <select style="width:auto;min-height:32px;font-size:12px;" onchange="updateUserStatus('${esc(u.email)}', this.value)">
+          <select style="width:auto;min-height:32px;font-size:12px;" ${u.emailVerified === false ? 'disabled title="Email verification is required before approval"' : ''} onchange="updateUserStatus('${esc(u.email)}', this.value)">
             ${u.status==='pending_verification'?'<option selected disabled>Pending Verification</option>':''}<option value="pending_approval" ${u.status==='pending_approval'?'selected':''}>Pending Approval</option>
             <option value="approved" ${u.status==='approved'?'selected':''}>Approved</option>
             <option value="rejected" ${u.status==='rejected'?'selected':''}>Rejected</option>
