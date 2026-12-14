@@ -298,7 +298,7 @@ export default {
           success: true,
           message: isOwner
             ? "Owner account registered."
-            : "Email verified registration is required first. After verification, your account will be sent for Batch 18 administration approval.",
+            : "Please verify your email first. After verification, your account will be sent for Batch 18 administration approval.",
         }, 201);
       }
 
