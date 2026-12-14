@@ -100,7 +100,8 @@ function normalizeUserRow(row) {
   if (!row) return null;
   const isOwner = String(row.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase() || row.role === "owner";
   const role = isOwner ? "owner" : row.role === "pending" ? "student" : row.role || "student";
-  const status = row.status || (row.role === "pending" ? "pending_approval" : row.role === "suspended" ? "suspended" : row.role === "rejected" ? "rejected" : "approved");
+  const verified = Number(row.email_verified) === 1 || row.role === "owner";
+  const status = !verified ? "pending_verification" : (row.status || (row.role === "pending" ? "pending_approval" : row.role === "suspended" ? "suspended" : row.role === "rejected" ? "rejected" : "approved"));
   let permissions = {};
   if (isOwner) {
     permissions = { materials: true, quizzes: true, users: true };
@@ -117,6 +118,8 @@ function normalizeUserRow(row) {
     email: row.email,
     role,
     status,
+    email_verified: verified,
+    emailVerified: verified,
     bio: row.bio || "",
     permissions,
     created_at: row.created_at,
@@ -263,7 +266,7 @@ export default {
         const pwdHash = await hashPassword(password);
 
         if (cols.has("status")) {
-          const status = isOwner ? "approved" : "pending_approval";
+          const status = isOwner ? "approved" : "pending_verification";
           const role = isOwner ? "owner" : "student";
           await env.DB.prepare("INSERT INTO users (name, email, password_hash, role, status) VALUES (?, ?, ?, ?, ?)")
             .bind(name, email, pwdHash, role, status)
@@ -295,7 +298,7 @@ export default {
           success: true,
           message: isOwner
             ? "Owner account registered."
-            : "Registration submitted! Your account is Pending Approval by Batch 18 administration.",
+            : "Email verified registration is required first. After verification, your account will be sent for Batch 18 administration approval.",
         }, 201);
       }
 
@@ -343,8 +346,13 @@ export default {
         const generic = json({ success: true, message: "If the account exists, an email was sent." });
         if (path === "/auth/verify-email") {
           if (!row || !(await checkCode(env, row.id, "verify", body.code))) return json({ success: false, error: "Invalid or expired code." }, 400);
-          await env.DB.prepare("UPDATE users SET email_verified = 1 WHERE id = ?").bind(row.id).run();
-          return json({ success: true });
+          const cols = await getUserCols(env.DB);
+          if (cols.has("status")) {
+            await env.DB.prepare("UPDATE users SET email_verified = 1, status = CASE WHEN status = 'pending_verification' THEN 'pending_approval' ELSE status END WHERE id = ?").bind(row.id).run();
+          } else {
+            await env.DB.prepare("UPDATE users SET email_verified = 1, role = CASE WHEN role = 'pending' THEN 'student' ELSE role END WHERE id = ?").bind(row.id).run();
+          }
+          return json({ success: true, message: "Email verified. Your account is now waiting for administration approval." });
         }
         if (path === "/auth/reset-password") {
           const np = String(body.new_password || "");
@@ -904,8 +912,11 @@ export default {
         }
         const body = await request.json();
         const status = String(body.status || "");
-        if (!["approved", "pending_approval", "rejected", "suspended"].includes(status)) {
+        if (!["approved", "pending_verification", "pending_approval", "rejected", "suspended"].includes(status)) {
           return json({ success: false, error: "Invalid status." }, 400);
+        }
+        if (status === "approved" && target.email_verified !== true) {
+          return json({ success: false, error: "This account cannot be approved until its email address has been verified." }, 403);
         }
         const cols = await getUserCols(env.DB);
         if (cols.has("status")) {
@@ -931,7 +942,7 @@ export default {
         const cols = await getUserCols(env.DB);
         if (existing) {
           if (cols.has("permissions_json") && cols.has("status")) {
-            await env.DB.prepare("UPDATE users SET role = 'admin', status = 'approved', permissions_json = ? WHERE id = ?")
+            await env.DB.prepare("UPDATE users SET role = 'admin', status = 'approved', permissions_json = ?, email_verified = 1 WHERE id = ?")
               .bind(JSON.stringify(permissions), existing.id)
               .run();
           } else {
@@ -941,12 +952,12 @@ export default {
           const pwdHash = await hashPassword(String(body.password || toHex(crypto.getRandomValues(new Uint8Array(9)))));
           if (cols.has("permissions_json") && cols.has("status")) {
             await env.DB.prepare(
-              "INSERT INTO users (name, email, password_hash, role, status, permissions_json) VALUES (?, ?, ?, 'admin', 'approved', ?)"
+              "INSERT INTO users (name, email, password_hash, role, status, permissions_json, email_verified) VALUES (?, ?, ?, 'admin', 'approved', ?, 1)"
             )
               .bind(name, email, pwdHash, JSON.stringify(permissions))
               .run();
           } else {
-            await env.DB.prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')")
+            await env.DB.prepare("INSERT INTO users (name, email, password_hash, role, email_verified) VALUES (?, ?, ?, 'admin', 1)")
               .bind(name, email, pwdHash)
               .run();
           }

@@ -1254,6 +1254,14 @@
   .cal-nav button:active { transform: scale(.88); }
   .cal-nav .today-b { background: var(--accent); color: var(--accent-ink); }
 </style>
+
+<style id="bloom-search-field-fix">
+/* Keep search icon, input text, and clear control in separate flex slots. */
+.sx-field { display:flex !important; align-items:center !important; gap:10px !important; padding:0 10px 0 14px !important; }
+.sx-field > svg, .sx-field > i { position:static !important; inset:auto !important; flex:0 0 18px !important; width:18px !important; height:18px !important; }
+.sx-field input { flex:1 1 auto !important; width:0 !important; min-width:0 !important; padding:0 4px !important; }
+.sx-field .sx-x { position:static !important; inset:auto !important; flex:0 0 32px !important; width:32px !important; height:32px !important; }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -3472,7 +3480,7 @@ function renderAdminManager() {
           <span class="subtext" style="display:block;font-size:12px;">${esc(u.email)}</span>
         </div>
         ${!isOwnerRow && canManageUsers ? `<div class="toolbar">
-          <select style="width:auto;min-height:32px;font-size:12px;" onchange="updateUserStatus('${esc(u.email)}', this.value)">
+          <select style="width:auto;min-height:32px;font-size:12px;" ${u.emailVerified === false ? 'disabled title="Email verification is required before approval"' : ''} onchange="updateUserStatus('${esc(u.email)}', this.value)">
             ${u.status==='pending_verification'?'<option selected disabled>Pending Verification</option>':''}<option value="pending_approval" ${u.status==='pending_approval'?'selected':''}>Pending Approval</option>
             <option value="approved" ${u.status==='approved'?'selected':''}>Approved</option>
             <option value="rejected" ${u.status==='rejected'?'selected':''}>Rejected</option>
@@ -3696,7 +3704,7 @@ async function api(path, method = 'GET', body) {
   }
   return d;
 }
-const mapUser = u => ({ ...u, permissions: u.permissions || {}, bio: u.bio || '', emailVerified: true, batchId: 'bat_18' });
+const mapUser = u => ({ ...u, permissions: u.permissions || {}, bio: u.bio || '', emailVerified: (u.email_verified === true || Number(u.email_verified) === 1 || u.emailVerified === true), status: u.status || ((u.email_verified === true || Number(u.email_verified) === 1) ? 'pending_approval' : 'pending_verification'), batchId: 'bat_18' });
 function freshDB() {
   const db = JSON.parse(JSON.stringify(SEED_DB));
   Object.assign(db, { users: [], semesters: [], subjects: [], materials: [], quizzes: [], groupMessages: [], calendarEvents: [] });
