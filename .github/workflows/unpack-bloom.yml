@@ -17,14 +17,15 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -o "BLOOM-project-fonts-redesign (1).zip" -d .
-          rm "BLOOM-project-fonts-redesign (1).zip"
+          unzip -o "BLOOM APP !@.zip" -d extracted
+          cp -a extracted/. .
+          rm -rf extracted
+          rm -f "BLOOM APP !@.zip"
 
       - name: Save files to GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Upload complete BLOOM project" || echo "No changes"
+          git commit -m "Extract complete BLOOM project" || echo "No changes"
           git push
-
