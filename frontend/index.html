@@ -1199,7 +1199,9 @@
   .sx-hero { padding: 14px; border-radius: 26px; background: var(--cute-tint); box-shadow: var(--cute-sh); margin-bottom: 14px; }
   .sx-field { display: flex; align-items: center; gap: 10px; padding: 4px 14px; border-radius: 99px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--accent-soft); transition: box-shadow .2s; }
   .sx-field:focus-within { box-shadow: inset 0 0 0 2px var(--accent), 0 6px 18px color-mix(in srgb, var(--accent) 18%, transparent); }
-  .sx-field input { background: transparent !important; border: 0 !important; min-height: 44px; padding: 0 !important; outline: none; }
+  /* Keep the search icon in the flex layout so it never overlaps the placeholder. */
+  .sx-field > svg, .sx-field > i { position: static; flex: none; width: 18px; height: 18px; transform: none; color: var(--accent); }
+  .sx-field input { flex: 1; min-width: 0; width: auto; background: transparent !important; border: 0 !important; min-height: 44px; padding: 0 !important; outline: none; }
   .sx-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 2px; scrollbar-width: none; }
   .sx-tab { flex: 0 0 auto; border: 0; padding: 8px 15px; border-radius: 99px; background: var(--paper); color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; transition: transform .15s, background .2s; }
   .sx-tab:active { transform: scale(.95); }
