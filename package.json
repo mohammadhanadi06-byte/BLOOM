@@ -1,0 +1,11 @@
+{
+  "name": "bloom",
+  "private": true,
+  "scripts": {
+    "deploy:worker": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^3"
+  }
+}
